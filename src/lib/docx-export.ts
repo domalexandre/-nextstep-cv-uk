@@ -27,9 +27,9 @@ import {
 function run(text: string, options: { bold?: boolean; colour?: string; size?: number } = {}) {
   return new TextRun({
     text,
-    bold: options.bold,
-    color: options.colour,
-    size: options.size,
+    ...(options.bold !== undefined ? { bold: options.bold } : {}),
+    ...(options.colour !== undefined ? { color: options.colour } : {}),
+    ...(options.size !== undefined ? { size: options.size } : {}),
   });
 }
 
@@ -271,17 +271,18 @@ export function createResumeDocx(options: ExportOptions) {
       new Paragraph({
         alignment: alignHeader,
         spacing: { after: 120 },
-        border:
-          template === "modern"
-            ? {
+        ...(template === "modern"
+          ? {
+              border: {
                 bottom: {
                   color: accent,
                   style: BorderStyle.SINGLE,
                   size: 10,
                   space: 5,
                 },
-              }
-            : undefined,
+              },
+            }
+          : {}),
         children: [
           run(contacts.join("  |  "), {
             colour: "566273",

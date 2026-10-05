@@ -147,6 +147,18 @@ for (const template of templates) {
   );
 }
 
+const brandedPdf = await createResumePdfBlob({
+  data: resume,
+  settings: defaultSettings,
+  template: "professional",
+  title: "Amelia Taylor Free CV",
+  branding: "free",
+});
+await writeFile(
+  path.join(outputDirectory, "professional-free-branded.pdf"),
+  Buffer.from(await brandedPdf.arrayBuffer()),
+);
+
 const docxBlob = await createResumeDocxBlob({
   data: resume,
   settings: defaultSettings,

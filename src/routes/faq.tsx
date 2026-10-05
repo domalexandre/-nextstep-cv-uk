@@ -35,8 +35,8 @@ export const Route = createFileRoute("/faq")({
       </Block>
       <Block heading="Is it really free?">
         <p>
-          Yes — you can build, preview and check a CV for free. Paid plans unlock unlimited CVs and
-          exports.
+          Yes — you can build, preview and check one CV for free, including a branded PDF download.
+          Pro and Lifetime unlock unlimited CVs, clean PDF files and editable Word downloads.
         </p>
       </Block>
       <Block heading="Who can see my CV?">

@@ -16,6 +16,7 @@ import {
   contactItems,
   deliverBlob,
   exportFileStem,
+  FREE_EXPORT_BRAND,
   type ExportOptions,
 } from "@/lib/export-shared";
 
@@ -158,6 +159,19 @@ function buildStyles(settings: ResumeSettings, template: TemplateId) {
     creativeContactLine: {
       marginBottom: fontSize * 0.24,
     },
+    freeBranding: {
+      position: "absolute",
+      top: "45%",
+      right: 0,
+      left: 0,
+      color: "#4F6278",
+      fontFamily: "Helvetica-Bold",
+      fontSize: 42,
+      letterSpacing: 2.2,
+      opacity: 0.18,
+      textAlign: "center",
+      transform: "rotate(-31deg)",
+    },
   });
 }
 
@@ -208,7 +222,7 @@ function buildSections(
   const blocks: Partial<Record<string, ReactNode>> = {};
 
   if (data.experience.length) {
-    blocks.experience = (
+    blocks["experience"] = (
       <Section title="Work Experience" template={template} styles={styles}>
         {data.experience.map((item) => (
           <View key={item.id} style={styles.item} minPresenceAhead={36}>
@@ -229,7 +243,7 @@ function buildSections(
   }
 
   if (data.education.length) {
-    blocks.education = (
+    blocks["education"] = (
       <Section title="Education" template={template} styles={styles}>
         {data.education.map((item) => (
           <View key={item.id} style={styles.item} wrap={false}>
@@ -249,7 +263,7 @@ function buildSections(
   }
 
   if (data.technicalSkills.length || data.softSkills.length) {
-    blocks.skills = (
+    blocks["skills"] = (
       <Section title="Skills" template={template} styles={styles}>
         {data.technicalSkills.length ? (
           <Text>
@@ -268,7 +282,7 @@ function buildSections(
   }
 
   if (data.languages.length) {
-    blocks.languages = (
+    blocks["languages"] = (
       <Section title="Languages" template={template} styles={styles}>
         {data.languages.map((item) => (
           <Text key={item.id}>
@@ -280,7 +294,7 @@ function buildSections(
   }
 
   if (data.certifications.length) {
-    blocks.certifications = (
+    blocks["certifications"] = (
       <Section title="Certifications" template={template} styles={styles}>
         {data.certifications.map((item) => (
           <View key={item.id} style={styles.itemHeader} wrap={false}>
@@ -316,7 +330,7 @@ function buildSections(
   return blocks;
 }
 
-function ResumePdf({ data, settings, template, title }: ExportOptions) {
+function ResumePdf({ data, settings, template, title, branding }: ExportOptions) {
   const styles = buildStyles(settings, template);
   const blocks = buildSections(data, settings, template, styles);
   const personName = fullName(data.personal) || "Your Name";
@@ -371,8 +385,8 @@ function ResumePdf({ data, settings, template, title }: ExportOptions) {
                   ))}
                 </View>
               ) : null}
-              {blocks.skills}
-              {blocks.languages}
+              {blocks["skills"]}
+              {blocks["languages"]}
             </View>
             <View style={styles.creativeMain}>
               {summaryBlock}
@@ -385,7 +399,7 @@ function ResumePdf({ data, settings, template, title }: ExportOptions) {
           <>
             {header}
             {summaryBlock}
-            {blocks.education}
+            {blocks["education"]}
             {renderBlocks(data.sectionOrder.filter((key) => key !== "education"))}
           </>
         ) : (
@@ -395,6 +409,11 @@ function ResumePdf({ data, settings, template, title }: ExportOptions) {
             {ordered}
           </>
         )}
+        {branding === "free" ? (
+          <Text fixed style={styles.freeBranding}>
+            {FREE_EXPORT_BRAND}
+          </Text>
+        ) : null}
       </Page>
     </PdfDocument>
   );
@@ -406,6 +425,8 @@ export async function createResumePdfBlob(options: ExportOptions) {
 
 export async function downloadResumePdf(options: ExportOptions) {
   const blob = await createResumePdfBlob(options);
-  const fileName = `${exportFileStem(options.title, options.data)}.pdf`;
+  const fileName = `${exportFileStem(options.title, options.data)}${
+    options.branding === "free" ? "-Free" : ""
+  }.pdf`;
   return deliverBlob(blob, fileName);
 }

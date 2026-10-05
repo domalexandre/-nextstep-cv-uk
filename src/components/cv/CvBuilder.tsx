@@ -42,6 +42,8 @@ import {
   improveExperience,
   suggestSkills,
 } from "@/lib/ai.functions";
+import { getPlanEntitlements, getResumeEntitlements } from "@/config/plans";
+import { useResumeEntitlement } from "@/hooks/useResumeEntitlement";
 
 const STEPS = [
   "Personal",
@@ -56,7 +58,7 @@ const STEPS = [
 const GUEST_KEY = "nextstep-guest-cv";
 
 export function CvBuilder({ resumeId }: { resumeId?: string }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, plan, planLoading } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState<ResumeData>(emptyResume);
   const [settings, setSettings] = useState<ResumeSettings>(defaultSettings);
@@ -69,6 +71,9 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
   const [loaded, setLoaded] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const firstRun = useRef(true);
+  const resumeEntitlement = useResumeEntitlement(resumeId, plan);
+  const exportEntitlements = getResumeEntitlements(plan, resumeEntitlement.singleCvPassActive);
+  const exportAccessLoading = planLoading || resumeEntitlement.loading;
 
   const aiSummary = useServerFn(generateProfessionalSummary);
   const aiImprove = useServerFn(improveExperience);
@@ -162,6 +167,7 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
       navigate({ to: "/auth" });
       return;
     }
+    if (!(await canCreateSavedResume())) return;
     const { data: row, error } = await supabase
       .from("resumes")
       .insert({
@@ -204,6 +210,7 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
           navigate({ to: "/preview/$id", params: { id: resumeId } });
           return;
         }
+        if (!(await canCreateSavedResume())) return;
         const { data: row, error } = await supabase
           .from("resumes")
           .insert({
@@ -236,6 +243,24 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
     } finally {
       setFinishing(false);
     }
+  }
+
+  async function canCreateSavedResume() {
+    const maximum = getPlanEntitlements(plan).maximumResumes;
+    if (maximum === null) return true;
+
+    const { count, error } = await supabase
+      .from("resumes")
+      .select("id", { count: "exact", head: true });
+    if (error) {
+      toast.error("Could not check your plan limit");
+      return false;
+    }
+    if ((count ?? 0) < maximum) return true;
+
+    toast.info("The Free plan includes one saved CV. Upgrade to create more.");
+    navigate({ to: "/pricing" });
+    return false;
   }
 
   const moveSection = (index: number, direction: -1 | 1) => {
@@ -278,7 +303,12 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
             ))}
           </div>
           {!resumeId && (
-            <Button variant="outline" size="sm" onClick={saveToAccount} disabled={authLoading}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={saveToAccount}
+              disabled={authLoading || planLoading}
+            >
               Save to my account
             </Button>
           )}
@@ -288,6 +318,9 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
             template={template}
             title={title}
             compact
+            plan={plan}
+            planLoading={planLoading}
+            resumeId={resumeId}
           />
         </div>
       </div>
@@ -1047,7 +1080,11 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
                 Back
               </Button>
               {step === STEPS.length - 1 ? (
-                <Button size="sm" onClick={finishCv} disabled={finishing}>
+                <Button
+                  size="sm"
+                  onClick={finishCv}
+                  disabled={finishing || (!resumeId && planLoading)}
+                >
                   {finishing ? (
                     <Loader2 className="mr-1 size-4 animate-spin" />
                   ) : (
@@ -1068,7 +1105,12 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
           <div className="sticky top-20">
             <div className="no-print overflow-auto rounded-xl border border-border bg-muted/40 p-3 shadow-card">
               <div className="screen-scale origin-top-left scale-[0.42] sm:scale-[0.55] lg:scale-[0.6] xl:scale-[0.72]">
-                <CvDocument data={data} settings={settings} template={template} />
+                <CvDocument
+                  data={data}
+                  settings={settings}
+                  template={template}
+                  freeBranding={exportAccessLoading || !exportEntitlements.cleanPdf}
+                />
               </div>
             </div>
           </div>
@@ -1076,7 +1118,12 @@ export function CvBuilder({ resumeId }: { resumeId?: string }) {
       </div>
 
       <div className="print-root hidden print:block">
-        <CvDocument data={data} settings={settings} template={template} />
+        <CvDocument
+          data={data}
+          settings={settings}
+          template={template}
+          freeBranding={exportAccessLoading || !exportEntitlements.cleanPdf}
+        />
       </div>
     </div>
   );

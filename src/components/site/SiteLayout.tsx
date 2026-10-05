@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Menu, X, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { InstallAppButton } from "@/components/site/InstallAppButton";
 
 const NAV = [
   { to: "/builder", label: "CV Builder" },
@@ -47,6 +48,7 @@ export function Navbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
+          <InstallAppButton />
           {user ? (
             <>
               <Button
@@ -55,6 +57,9 @@ export function Navbar() {
                 onClick={() => router.navigate({ to: "/dashboard" })}
               >
                 Dashboard
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => router.navigate({ to: "/account" })}>
+                Account
               </Button>
               <Button
                 variant="outline"
@@ -87,6 +92,7 @@ export function Navbar() {
       {open && (
         <div className="border-t border-border bg-background px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
+            <InstallAppButton mobile />
             {NAV.map((item) => (
               <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="text-sm">
                 {item.label}
@@ -99,6 +105,24 @@ export function Navbar() {
             >
               {user ? "Dashboard" : "Login"}
             </Link>
+            {user && (
+              <>
+                <Link to="/account" onClick={() => setOpen(false)} className="text-sm">
+                  Account
+                </Link>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    setOpen(false);
+                    await signOut();
+                    router.navigate({ to: "/" });
+                  }}
+                >
+                  Log out
+                </Button>
+              </>
+            )}
             <Button
               size="sm"
               onClick={() => {
@@ -131,6 +155,7 @@ const FOOTER = [
       { to: "/about", label: "About" },
       { to: "/contact", label: "Contact" },
       { to: "/privacy", label: "Privacy" },
+      { to: "/cookies", label: "Cookies" },
       { to: "/terms", label: "Terms" },
     ],
   },

@@ -8,7 +8,10 @@ export interface ExportOptions {
   settings: ResumeSettings;
   template: TemplateId;
   title: string;
+  branding?: "free";
 }
+
+export const FREE_EXPORT_BRAND = "NEXTSTEP CV UK · FREE";
 
 export function cleanText(value: string) {
   return value.replace(/\s+/g, " ").trim();

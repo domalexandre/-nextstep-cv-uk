@@ -16,6 +16,10 @@ NextStep CV UK is a professional, ATS-friendly CV builder for the UK job market.
 - Mobile Edit/Preview workflow
 - Privacy, terms, pricing and support pages
 
+## Commercial export rules
+
+The Free plan supports one saved CV and produces a selectable-text PDF with NextStep branding. Clean PDF files, editable Word downloads and unlimited saved CVs are reserved for Pro and Lifetime. Entitlements are centralised in `src/config/plans.ts`; database permissions prevent users from changing their own paid plan, and a database trigger enforces the Free CV limit.
+
 ## Local development
 
 Requirements: Node.js 20 or newer and npm.
@@ -32,11 +36,20 @@ The local app is available at the URL printed by Vite.
 
 Copy `.env.example` to `.env` and provide the required values. Never commit `.env` or service-role/API keys. Client-side Supabase variables are public identifiers; privileged credentials must remain server-side.
 
+### AI provider
+
+Set `OPENAI_API_KEY` to send AI requests directly from the backend to OpenAI's Responses API. `OPENAI_MODEL` is configurable without code changes. Provider keys and prompts remain server-side and are never included in the browser bundle.
+
+AI endpoints have input validation, a request timeout and a per-client, per-server-instance rate limit controlled by `AI_RATE_LIMIT_MAX` and `AI_RATE_LIMIT_WINDOW_MS`. Before scaling across multiple server instances, replace the in-memory limiter with a shared store such as Redis or a database-backed counter.
+
 ## Quality checks
 
 ```sh
 npm run lint
 npm run build
+npm run validate:ai
+npm run validate:exports
+npm run validate:plans
 ```
 
 ## Export architecture

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Block, ContentPage } from "@/components/site/ContentPage";
 
 export const Route = createFileRoute("/privacy")({
@@ -40,6 +40,13 @@ export const Route = createFileRoute("/privacy")({
         <p>
           Under UK GDPR you can access, correct, export or delete your data at any time. Deleting a
           CV removes it permanently from our database.
+        </p>
+        <p>
+          Signed-in users can use{" "}
+          <Link to="/account" className="underline">
+            Account and privacy
+          </Link>{" "}
+          to download their data or permanently delete their account.
         </p>
       </Block>
       <Block heading="Security">

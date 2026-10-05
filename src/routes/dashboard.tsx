@@ -4,9 +4,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ResumeExportButtons } from "@/components/cv/ResumeExportButtons";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { defaultSettings, mergeResume, type ResumeSettings, type TemplateId } from "@/lib/cv-types";
+import { getPlanEntitlements } from "@/config/plans";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -25,7 +28,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function Dashboard() {
-  const { user, loading } = useAuth();
+  const { user, loading, plan, planLoading } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [firstName, setFirstName] = useState("");
@@ -70,7 +73,13 @@ function Dashboard() {
   });
 
   async function createResume() {
-    if (!user) return;
+    if (!user || planLoading) return;
+    const maximum = getPlanEntitlements(plan).maximumResumes;
+    if (maximum !== null && (resumes.data?.length ?? 0) >= maximum) {
+      toast.info("The Free plan includes one saved CV. Upgrade to create more.");
+      navigate({ to: "/pricing" });
+      return;
+    }
     const { data, error } = await supabase
       .from("resumes")
       .insert({ user_id: user.id, title: "Untitled CV" })
@@ -101,7 +110,7 @@ function Dashboard() {
             <h1 className="text-3xl font-bold">Welcome back{firstName ? `, ${firstName}` : ""}</h1>
             <p className="mt-1 text-sm text-muted-foreground">Pick up where you left off.</p>
           </div>
-          <Button onClick={createResume}>
+          <Button onClick={createResume} disabled={planLoading || resumes.isLoading}>
             <Plus className="mr-1 size-4" /> Create New CV
           </Button>
         </div>
@@ -141,7 +150,11 @@ function Dashboard() {
             <p className="mt-3 text-sm text-muted-foreground">
               You have not created a CV yet. It takes about ten minutes.
             </p>
-            <Button className="mt-5" onClick={createResume}>
+            <Button
+              className="mt-5"
+              onClick={createResume}
+              disabled={planLoading || resumes.isLoading}
+            >
               Create New CV
             </Button>
           </div>
@@ -157,6 +170,22 @@ function Dashboard() {
                 <p className="mt-2 text-xs">
                   ATS score: <strong>{resume.ats_score ?? "not checked"}</strong>
                 </p>
+                <div className="mt-4 border-y border-border py-3">
+                  <ResumeExportButtons
+                    data={mergeResume(resume.data)}
+                    settings={{
+                      ...defaultSettings,
+                      ...(resume.settings as Partial<ResumeSettings>),
+                    }}
+                    template={(resume.template as TemplateId) ?? "professional"}
+                    title={resume.title}
+                    compact
+                    showPrint={false}
+                    plan={plan}
+                    planLoading={planLoading}
+                    resumeId={resume.id}
+                  />
+                </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button size="sm" asChild>
                     <Link to="/builder/$id" params={{ id: resume.id }}>
@@ -166,7 +195,14 @@ function Dashboard() {
                   <Button
                     size="sm"
                     variant="outline"
+                    disabled={planLoading}
                     onClick={async () => {
+                      const maximum = getPlanEntitlements(plan).maximumResumes;
+                      if (maximum !== null && list.length >= maximum) {
+                        toast.info("Upgrade to duplicate CVs and create unlimited versions.");
+                        navigate({ to: "/pricing" });
+                        return;
+                      }
                       const { error } = await supabase.from("resumes").insert({
                         user_id: user.id,
                         title: `${resume.title} (copy)`,

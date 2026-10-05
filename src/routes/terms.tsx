@@ -38,8 +38,10 @@ export const Route = createFileRoute("/terms")({
       </Block>
       <Block heading="Billing">
         <p>
-          Paid plans renew until cancelled. You can cancel at any time and keep access to the end of
-          the period.
+          Pro subscriptions renew monthly until cancelled. You can cancel at any time and keep
+          access until the end of the paid period. A Single CV purchase does not renew and unlocks
+          clean exports for one selected CV for seven days. Lifetime purchases do not renew; any AI
+          allowance or optional top-up is shown clearly before payment.
         </p>
       </Block>
     </ContentPage>

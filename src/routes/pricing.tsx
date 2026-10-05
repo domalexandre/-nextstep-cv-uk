@@ -1,7 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Check, LoaderCircle } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { PLANS, type PricingProductId } from "@/config/plans";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { startCheckout } from "@/lib/billing-client";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -24,57 +30,77 @@ export const Route = createFileRoute("/pricing")({
   component: Pricing,
 });
 
-const PLANS = [
-  {
-    name: "Free",
-    price: "£0",
-    period: "forever",
-    features: ["1 CV", "2 templates", "Live preview", "Basic ATS score", "PDF with watermark"],
-    cta: "Start free",
-  },
-  {
-    name: "Pro",
-    price: "£9",
-    period: "per month",
-    highlight: true,
-    features: [
-      "Unlimited CVs",
-      "All six templates",
-      "Full ATS report and job matcher",
-      "AI cover letters",
-      "Clean PDF export",
-      "Job application tracker",
-    ],
-    cta: "Go Pro",
-  },
-  {
-    name: "Lifetime",
-    price: "£49",
-    period: "one-off",
-    features: [
-      "Everything in Pro",
-      "Pay once, keep forever",
-      "All future templates",
-      "Priority support",
-    ],
-    cta: "Buy lifetime",
-  },
-];
-
 function Pricing() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const [checkingOut, setCheckingOut] = useState<PricingProductId | null>(null);
+
+  async function choosePlan(product: PricingProductId) {
+    if (product === "free") {
+      navigate({ to: "/builder" });
+      return;
+    }
+    if (!user) {
+      toast.info("Sign in or create an account to continue securely.");
+      navigate({ to: "/auth" });
+      return;
+    }
+
+    setCheckingOut(product);
+    try {
+      if (product === "single_cv") {
+        const { data, error } = await supabase
+          .from("resumes")
+          .select("id")
+          .order("updated_at", { ascending: false })
+          .limit(2);
+        if (error) throw error;
+        if (!data?.length) {
+          toast.info("Create and save your CV first, then unlock that CV.");
+          navigate({ to: "/builder" });
+          return;
+        }
+        if (data.length > 1) {
+          toast.info("Open the CV you want to unlock and choose Unlock Word.");
+          navigate({ to: "/dashboard" });
+          return;
+        }
+        const onlyResume = data[0];
+        if (!onlyResume) throw new Error("CV not found");
+        await startCheckout("single_cv", onlyResume.id);
+        return;
+      }
+      await startCheckout(product);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not start secure checkout");
+    } finally {
+      setCheckingOut(null);
+    }
+  }
+
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-6xl px-4 py-16">
+      <div className="mx-auto max-w-7xl px-4 py-16">
         <h1 className="text-center text-3xl font-bold sm:text-4xl">Simple, honest pricing</h1>
         <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
-          Build your CV for free. Upgrade only when you are ready to apply.
+          Start free, pay once for a single CV, or choose ongoing access for an active job search.
         </p>
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((plan) => (
             <article
-              key={plan.name}
-              className={`surface-card flex flex-col p-6 ${plan.highlight ? "ring-2 ring-accent" : ""}`}
+              key={plan.id}
+              className={`surface-card relative flex flex-col p-6 ${plan.mostPopular ? "ring-2 ring-accent" : ""}`}
             >
+              {plan.mostPopular && (
+                <span className="absolute -top-3 right-5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+                  Most Popular
+                </span>
+              )}
+              {!plan.mostPopular && plan.badge && (
+                <span className="absolute -top-3 right-5 rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground shadow-sm">
+                  {plan.badge}
+                </span>
+              )}
               <h2 className="text-lg font-semibold">{plan.name}</h2>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="text-4xl font-bold">{plan.price}</span>
@@ -88,14 +114,22 @@ function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Button className="mt-6" variant={plan.highlight ? "default" : "outline"} asChild>
-                <Link to="/builder">{plan.cta}</Link>
+              <Button
+                className="mt-6"
+                variant={plan.mostPopular ? "default" : "outline"}
+                disabled={loading || checkingOut !== null}
+                onClick={() => void choosePlan(plan.id)}
+              >
+                {checkingOut === plan.id && <LoaderCircle className="size-4 animate-spin" />}
+                {checkingOut === plan.id ? "Opening secure checkout…" : plan.cta}
               </Button>
             </article>
           ))}
         </div>
         <p className="mt-10 text-center text-sm text-muted-foreground">
-          Card payments are coming soon. Everything on the free plan is available today.
+          Secure card payments are processed by Stripe. Free PDFs include NextStep branding. Single
+          CV, Pro and Lifetime unlock clean PDF and editable Word files, with no hidden renewal on
+          one-time purchases.
         </p>
       </div>
     </SiteLayout>

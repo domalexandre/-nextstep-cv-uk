@@ -8,11 +8,17 @@ import {
   type ResumeSettings,
   type TemplateId,
 } from "@/lib/cv-types";
+import { FREE_EXPORT_BRAND } from "@/lib/export-shared";
 
 interface Props {
   data: ResumeData;
   settings: ResumeSettings;
   template: TemplateId;
+  freeBranding?: boolean;
+}
+
+function FreeBranding() {
+  return <div className="cv-free-branding">{FREE_EXPORT_BRAND}</div>;
 }
 
 function Section({
@@ -78,7 +84,7 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-export function CvDocument({ data, settings, template }: Props) {
+export function CvDocument({ data, settings, template, freeBranding = false }: Props) {
   const accent = settings.accent;
   const { personal } = data;
   const name = fullName(personal) || "Your Name";
@@ -198,6 +204,7 @@ export function CvDocument({ data, settings, template }: Props) {
     fontSize: `${settings.fontSize}pt`,
     lineHeight: settings.lineHeight,
     boxSizing: "border-box",
+    position: "relative",
   };
 
   const header = (
@@ -266,6 +273,7 @@ export function CvDocument({ data, settings, template }: Props) {
               .filter(Boolean)}
           </main>
         </div>
+        {freeBranding ? <FreeBranding /> : null}
       </div>
     );
   }
@@ -280,6 +288,7 @@ export function CvDocument({ data, settings, template }: Props) {
           .filter((key) => key !== "education")
           .map((key) => blocks[key])
           .filter(Boolean)}
+        {freeBranding ? <FreeBranding /> : null}
       </div>
     );
   }
@@ -289,6 +298,7 @@ export function CvDocument({ data, settings, template }: Props) {
       {header}
       {summaryBlock}
       {ordered}
+      {freeBranding ? <FreeBranding /> : null}
     </div>
   );
 }

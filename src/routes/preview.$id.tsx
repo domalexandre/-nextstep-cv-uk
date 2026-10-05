@@ -90,6 +90,7 @@ function PreviewSaved() {
         settings={state.settings}
         template={state.template}
         title={state.title}
+        resumeId={id}
         editTo={{ to: "/builder/$id", params: { id } }}
       />
     </SiteLayout>

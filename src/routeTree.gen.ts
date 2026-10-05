@@ -11,22 +11,31 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AtsCheckerRouteImport } from './routes/ats-checker'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackerRouteImport } from './routes/tracker'
+import { Route as BillingCancelledRouteImport } from './routes/billing.cancelled'
+import { Route as BillingSuccessRouteImport } from './routes/billing.success'
 import { Route as BuilderIndexRouteImport } from './routes/builder.index'
 import { Route as BuilderIdRouteImport } from './routes/builder.$id'
 import { Route as PreviewIndexRouteImport } from './routes/preview.index'
 import { Route as PreviewIdRouteImport } from './routes/preview.$id'
+import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
+import { Route as ApiBillingExportRouteImport } from './routes/api/billing/export'
+import { Route as ApiBillingPortalRouteImport } from './routes/api/billing/portal'
+import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +45,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AtsCheckerRoute = AtsCheckerRouteImport.update({
@@ -51,6 +65,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoverLetterRoute = CoverLetterRouteImport.update({
@@ -83,6 +102,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TemplatesRoute = TemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
@@ -96,6 +120,16 @@ const TermsRoute = TermsRouteImport.update({
 const TrackerRoute = TrackerRouteImport.update({
   id: '/tracker',
   path: '/tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingCancelledRoute = BillingCancelledRouteImport.update({
+  id: '/billing/cancelled',
+  path: '/billing/cancelled',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingSuccessRoute = BillingSuccessRouteImport.update({
+  id: '/billing/success',
+  path: '/billing/success',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuilderIndexRoute = BuilderIndexRouteImport.update({
@@ -118,150 +152,233 @@ const PreviewIdRoute = PreviewIdRouteImport.update({
   path: '/preview/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
+  id: '/api/billing/checkout',
+  path: '/api/billing/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingExportRoute = ApiBillingExportRouteImport.update({
+  id: '/api/billing/export',
+  path: '/api/billing/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingPortalRoute = ApiBillingPortalRouteImport.update({
+  id: '/api/billing/portal',
+  path: '/api/billing/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe/webhook',
+  path: '/api/public/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/ats-checker': typeof AtsCheckerRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/cover-letter': typeof CoverLetterRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/help': typeof HelpRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
   '/tracker': typeof TrackerRoute
+  '/billing/cancelled': typeof BillingCancelledRoute
+  '/billing/success': typeof BillingSuccessRoute
   '/builder/$id': typeof BuilderIdRoute
   '/preview/$id': typeof PreviewIdRoute
   '/builder/': typeof BuilderIndexRoute
   '/preview/': typeof PreviewIndexRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/export': typeof ApiBillingExportRoute
+  '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/ats-checker': typeof AtsCheckerRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/cover-letter': typeof CoverLetterRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/help': typeof HelpRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
   '/tracker': typeof TrackerRoute
+  '/billing/cancelled': typeof BillingCancelledRoute
+  '/billing/success': typeof BillingSuccessRoute
   '/builder/$id': typeof BuilderIdRoute
   '/preview/$id': typeof PreviewIdRoute
   '/builder': typeof BuilderIndexRoute
   '/preview': typeof PreviewIndexRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/export': typeof ApiBillingExportRoute
+  '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/ats-checker': typeof AtsCheckerRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/cover-letter': typeof CoverLetterRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/help': typeof HelpRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/templates': typeof TemplatesRoute
   '/terms': typeof TermsRoute
   '/tracker': typeof TrackerRoute
+  '/billing/cancelled': typeof BillingCancelledRoute
+  '/billing/success': typeof BillingSuccessRoute
   '/builder/$id': typeof BuilderIdRoute
   '/preview/$id': typeof PreviewIdRoute
   '/builder/': typeof BuilderIndexRoute
   '/preview/': typeof PreviewIndexRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/export': typeof ApiBillingExportRoute
+  '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/account'
     | '/ats-checker'
     | '/auth'
     | '/contact'
+    | '/cookies'
     | '/cover-letter'
     | '/dashboard'
     | '/faq'
     | '/help'
     | '/pricing'
     | '/privacy'
+    | '/reset-password'
     | '/templates'
     | '/terms'
     | '/tracker'
+    | '/billing/cancelled'
+    | '/billing/success'
     | '/builder/$id'
     | '/preview/$id'
     | '/builder/'
     | '/preview/'
+    | '/api/billing/checkout'
+    | '/api/billing/export'
+    | '/api/billing/portal'
+    | '/api/public/stripe/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/account'
     | '/ats-checker'
     | '/auth'
     | '/contact'
+    | '/cookies'
     | '/cover-letter'
     | '/dashboard'
     | '/faq'
     | '/help'
     | '/pricing'
     | '/privacy'
+    | '/reset-password'
     | '/templates'
     | '/terms'
     | '/tracker'
+    | '/billing/cancelled'
+    | '/billing/success'
     | '/builder/$id'
     | '/preview/$id'
     | '/builder'
     | '/preview'
+    | '/api/billing/checkout'
+    | '/api/billing/export'
+    | '/api/billing/portal'
+    | '/api/public/stripe/webhook'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/account'
     | '/ats-checker'
     | '/auth'
     | '/contact'
+    | '/cookies'
     | '/cover-letter'
     | '/dashboard'
     | '/faq'
     | '/help'
     | '/pricing'
     | '/privacy'
+    | '/reset-password'
     | '/templates'
     | '/terms'
     | '/tracker'
+    | '/billing/cancelled'
+    | '/billing/success'
     | '/builder/$id'
     | '/preview/$id'
     | '/builder/'
     | '/preview/'
+    | '/api/billing/checkout'
+    | '/api/billing/export'
+    | '/api/billing/portal'
+    | '/api/public/stripe/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRoute
   AtsCheckerRoute: typeof AtsCheckerRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
   CoverLetterRoute: typeof CoverLetterRoute
   DashboardRoute: typeof DashboardRoute
   FaqRoute: typeof FaqRoute
   HelpRoute: typeof HelpRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TemplatesRoute: typeof TemplatesRoute
   TermsRoute: typeof TermsRoute
   TrackerRoute: typeof TrackerRoute
+  BillingCancelledRoute: typeof BillingCancelledRoute
+  BillingSuccessRoute: typeof BillingSuccessRoute
   BuilderIdRoute: typeof BuilderIdRoute
   PreviewIdRoute: typeof PreviewIdRoute
   BuilderIndexRoute: typeof BuilderIndexRoute
   PreviewIndexRoute: typeof PreviewIndexRoute
+  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
+  ApiBillingExportRoute: typeof ApiBillingExportRoute
+  ApiBillingPortalRoute: typeof ApiBillingPortalRoute
+  ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -278,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ats-checker': {
@@ -299,6 +423,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cover-letter': {
@@ -343,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/templates': {
       id: '/templates'
       path: '/templates'
@@ -362,6 +500,20 @@ declare module '@tanstack/react-router' {
       path: '/tracker'
       fullPath: '/tracker'
       preLoaderRoute: typeof TrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing/cancelled': {
+      id: '/billing/cancelled'
+      path: '/billing/cancelled'
+      fullPath: '/billing/cancelled'
+      preLoaderRoute: typeof BillingCancelledRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing/success': {
+      id: '/billing/success'
+      path: '/billing/success'
+      fullPath: '/billing/success'
+      preLoaderRoute: typeof BillingSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/builder/': {
@@ -392,39 +544,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/checkout': {
+      id: '/api/billing/checkout'
+      path: '/api/billing/checkout'
+      fullPath: '/api/billing/checkout'
+      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/export': {
+      id: '/api/billing/export'
+      path: '/api/billing/export'
+      fullPath: '/api/billing/export'
+      preLoaderRoute: typeof ApiBillingExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/portal': {
+      id: '/api/billing/portal'
+      path: '/api/billing/portal'
+      fullPath: '/api/billing/portal'
+      preLoaderRoute: typeof ApiBillingPortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/stripe/webhook': {
+      id: '/api/public/stripe/webhook'
+      path: '/api/public/stripe/webhook'
+      fullPath: '/api/public/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccountRoute: AccountRoute,
   AtsCheckerRoute: AtsCheckerRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
   CoverLetterRoute: CoverLetterRoute,
   DashboardRoute: DashboardRoute,
   FaqRoute: FaqRoute,
   HelpRoute: HelpRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TemplatesRoute: TemplatesRoute,
   TermsRoute: TermsRoute,
   TrackerRoute: TrackerRoute,
+  BillingCancelledRoute: BillingCancelledRoute,
+  BillingSuccessRoute: BillingSuccessRoute,
   BuilderIdRoute: BuilderIdRoute,
   PreviewIdRoute: PreviewIdRoute,
   BuilderIndexRoute: BuilderIndexRoute,
   PreviewIndexRoute: PreviewIndexRoute,
+  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
+  ApiBillingExportRoute: ApiBillingExportRoute,
+  ApiBillingPortalRoute: ApiBillingPortalRoute,
+  ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

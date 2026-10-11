@@ -154,8 +154,23 @@ function AccountPage() {
     if (!user || confirmation !== "DELETE") return;
     setDeleting(true);
     try {
-      const { error } = await supabase.rpc("delete_own_account");
-      if (error) throw error;
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Your session has expired. Sign in again.");
+
+      const response = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error || "Could not delete your account");
+      }
+
       await signOut();
       setDeleteDialogOpen(false);
       toast.success("Your account and data have been deleted");

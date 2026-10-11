@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AI_GUARDRAIL, chat, parseJson, toLines } from "./ai.server";
 
 export const generateProfessionalSummary = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         targetJob: z.string().max(120),
@@ -36,7 +36,7 @@ ${data.context}`,
   });
 
 export const improveExperience = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         jobTitle: z.string().max(120),
@@ -64,7 +64,7 @@ ${data.text}`,
   });
 
 export const generateBulletPoints = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({ jobTitle: z.string().max(120), company: z.string().max(120).optional() })
       .parse(data),
@@ -82,7 +82,7 @@ No invented numbers, employers or achievements. One per line, no bullet characte
   });
 
 export const suggestSkills = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ targetJob: z.string().max(120), context: z.string().max(4000) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -100,7 +100,7 @@ Reply with JSON only: {"technical":["..."],"soft":["..."]} with up to 8 items ea
   });
 
 export const analyseCV = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ cv: z.string().max(12000), targetJob: z.string().max(120).optional() }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -123,7 +123,7 @@ ${data.cv}`,
   });
 
 export const analyseJobMatch = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ cv: z.string().max(12000), jobDescription: z.string().max(12000) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -151,7 +151,7 @@ ${data.jobDescription}`,
   });
 
 export const generateCoverLetter = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         cv: z.string().max(12000),
@@ -182,7 +182,7 @@ ${data.jobDescription || "not provided"}`,
   });
 
 export const careerAssistant = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ question: z.string().max(2000), cv: z.string().max(12000).optional() }).parse(data),
   )
   .handler(async ({ data }) => {

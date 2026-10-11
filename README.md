@@ -14,6 +14,8 @@ NextStep CV UK is a professional, ATS-friendly CV builder for the UK job market.
 - AI writing tools that improve wording without inventing facts
 - Account dashboard backed by Supabase
 - Mobile Edit/Preview workflow
+- Installable Progressive Web App (PWA) with an offline fallback
+- Server-authenticated account deletion with no caller-controlled user ID
 - Privacy, terms, pricing and support pages
 
 ## Commercial export rules
@@ -50,7 +52,22 @@ npm run build
 npm run validate:ai
 npm run validate:exports
 npm run validate:plans
+npm run validate:stripe
+npm run validate:payments-killswitch
 ```
+
+## Production deployment
+
+The production app is deployed on Vercel at `https://nextstep-cv-uk.vercel.app`.
+Set `APP_URL` to that HTTPS origin and configure the environment variables listed
+in `.env.example` in the Vercel project. Keep all service-role, OpenAI and Stripe
+credentials as server-only Secret variables.
+
+`PAYMENTS_LIVE_ENABLED=false` is the production kill switch. In a Vercel
+Production deployment it returns HTTP 503 before authentication, database work
+or any Stripe API call. Preview and local deployments can still use test-mode
+Stripe credentials. Only change the switch to `true` after the Stripe account,
+live prices, live webhook and Customer Portal have been verified.
 
 ## Export architecture
 

@@ -32,6 +32,7 @@ import { Route as BuilderIndexRouteImport } from './routes/builder.index'
 import { Route as BuilderIdRouteImport } from './routes/builder.$id'
 import { Route as PreviewIndexRouteImport } from './routes/preview.index'
 import { Route as PreviewIdRouteImport } from './routes/preview.$id'
+import { Route as ApiAccountDeleteRouteImport } from './routes/api/account/delete'
 import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
 import { Route as ApiBillingExportRouteImport } from './routes/api/billing/export'
 import { Route as ApiBillingPortalRouteImport } from './routes/api/billing/portal'
@@ -152,6 +153,11 @@ const PreviewIdRoute = PreviewIdRouteImport.update({
   path: '/preview/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAccountDeleteRoute = ApiAccountDeleteRouteImport.update({
+  id: '/api/account/delete',
+  path: '/api/account/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
   id: '/api/billing/checkout',
   path: '/api/billing/checkout',
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/preview/$id': typeof PreviewIdRoute
   '/builder/': typeof BuilderIndexRoute
   '/preview/': typeof PreviewIndexRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/billing/export': typeof ApiBillingExportRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/preview/$id': typeof PreviewIdRoute
   '/builder': typeof BuilderIndexRoute
   '/preview': typeof PreviewIndexRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/billing/export': typeof ApiBillingExportRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
@@ -256,6 +264,7 @@ export interface FileRoutesById {
   '/preview/$id': typeof PreviewIdRoute
   '/builder/': typeof BuilderIndexRoute
   '/preview/': typeof PreviewIndexRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/billing/export': typeof ApiBillingExportRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/preview/$id'
     | '/builder/'
     | '/preview/'
+    | '/api/account/delete'
     | '/api/billing/checkout'
     | '/api/billing/export'
     | '/api/billing/portal'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/preview/$id'
     | '/builder'
     | '/preview'
+    | '/api/account/delete'
     | '/api/billing/checkout'
     | '/api/billing/export'
     | '/api/billing/portal'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/preview/$id'
     | '/builder/'
     | '/preview/'
+    | '/api/account/delete'
     | '/api/billing/checkout'
     | '/api/billing/export'
     | '/api/billing/portal'
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   PreviewIdRoute: typeof PreviewIdRoute
   BuilderIndexRoute: typeof BuilderIndexRoute
   PreviewIndexRoute: typeof PreviewIndexRoute
+  ApiAccountDeleteRoute: typeof ApiAccountDeleteRoute
   ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
   ApiBillingExportRoute: typeof ApiBillingExportRoute
   ApiBillingPortalRoute: typeof ApiBillingPortalRoute
@@ -544,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/account/delete': {
+      id: '/api/account/delete'
+      path: '/api/account/delete'
+      fullPath: '/api/account/delete'
+      preLoaderRoute: typeof ApiAccountDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/billing/checkout': {
       id: '/api/billing/checkout'
       path: '/api/billing/checkout'
@@ -599,6 +619,7 @@ const rootRouteChildren: RootRouteChildren = {
   PreviewIdRoute: PreviewIdRoute,
   BuilderIndexRoute: BuilderIndexRoute,
   PreviewIndexRoute: PreviewIndexRoute,
+  ApiAccountDeleteRoute: ApiAccountDeleteRoute,
   ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
   ApiBillingExportRoute: ApiBillingExportRoute,
   ApiBillingPortalRoute: ApiBillingPortalRoute,

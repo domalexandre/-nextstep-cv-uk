@@ -12,8 +12,17 @@ export class StripeRequestError extends Error {
   }
 }
 
-function livePaymentsEnabled() {
+export function livePaymentsEnabled() {
   return process.env["PAYMENTS_LIVE_ENABLED"]?.trim().toLowerCase() === "true";
+}
+
+export function assertCheckoutPaymentsEnabled() {
+  if (process.env["VERCEL_ENV"] === "production" && !livePaymentsEnabled()) {
+    throw new StripeRequestError(
+      "Payments are temporarily unavailable. Please try again later.",
+      503,
+    );
+  }
 }
 
 function getStripeSecretKey() {

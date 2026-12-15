@@ -8,6 +8,17 @@ process.env.STRIPE_SECRET_KEY = "sk_test_validation_only";
 const { getBillingProduct, STRIPE_PRICE_ENV_NAMES } =
   await import("../src/config/stripe-prices.server");
 
+const { getStripeMode } = await import("../src/lib/stripe.server");
+assert.equal(getStripeMode(), "test");
+process.env.STRIPE_SECRET_KEY = "rk_test_validation_only";
+assert.equal(getStripeMode(), "test");
+process.env.PAYMENTS_LIVE_ENABLED = "true";
+process.env.STRIPE_SECRET_KEY_LIVE = "rk_live_validation_only";
+assert.equal(getStripeMode(), "live");
+process.env.STRIPE_SECRET_KEY_LIVE = "sk_live_validation_only";
+assert.equal(getStripeMode(), "live");
+process.env.PAYMENTS_LIVE_ENABLED = "false";
+
 assert.equal(getBillingProduct("single_cv").amountPence, 599);
 assert.equal(getBillingProduct("single_cv").mode, "payment");
 assert.equal(getBillingProduct("pro").amountPence, 799);

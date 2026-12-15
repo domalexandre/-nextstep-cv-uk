@@ -29,20 +29,20 @@ function getStripeSecretKey() {
   const key = (
     livePaymentsEnabled() ? process.env["STRIPE_SECRET_KEY_LIVE"] : process.env["STRIPE_SECRET_KEY"]
   )?.trim();
-  if (!key || !/^sk_(test|live)_/.test(key)) {
+  if (!key || !/^(?:sk|rk)_(?:test|live)_/.test(key)) {
     throw new StripeRequestError("Stripe is not configured", 503);
   }
-  if (livePaymentsEnabled() && !key.startsWith("sk_live_")) {
+  if (livePaymentsEnabled() && !/^(?:sk|rk)_live_/.test(key)) {
     throw new StripeRequestError("Live payments are not configured", 503);
   }
-  if (!livePaymentsEnabled() && !key.startsWith("sk_test_")) {
+  if (!livePaymentsEnabled() && !/^(?:sk|rk)_test_/.test(key)) {
     throw new StripeRequestError("Test payments are not configured", 503);
   }
   return key;
 }
 
 export function getStripeMode(): "test" | "live" {
-  return getStripeSecretKey().startsWith("sk_live_") ? "live" : "test";
+  return /^(?:sk|rk)_live_/.test(getStripeSecretKey()) ? "live" : "test";
 }
 
 function formBody(values: Record<string, StripePrimitive>) {

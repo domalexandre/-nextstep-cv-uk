@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/ats-checker")({
       {
         name: "description",
         content:
-          "Paste your CV and get an instant ATS score out of 100, plus keyword gaps and practical fixes for UK applications.",
+          "Upload a PDF, DOCX or TXT CV, or paste its text, for an ATS score, keyword gaps and practical fixes for UK applications.",
       },
       { property: "og:title", content: "Free ATS CV Checker | NextStep CV UK" },
       {
@@ -36,6 +36,9 @@ function AtsChecker() {
   const [targetJob, setTargetJob] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importedFile, setImportedFile] = useState<string | null>(null);
+  const [importError, setImportError] = useState("");
   const [result, setResult] = useState<{
     score: number;
     strong: string[];
@@ -49,12 +52,40 @@ function AtsChecker() {
     recommendations: string[];
   } | null>(null);
 
+  async function importCV(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setImporting(true);
+    setImportError("");
+    try {
+      const { extractCVText } = await import("@/lib/cv-import.client");
+      const text = await extractCVText(file);
+      setCv(text);
+      setImportedFile(file.name);
+      setResult(null);
+      setMatch(null);
+      toast.success("CV loaded. Review the extracted text before analysing.");
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "Could not read this CV.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
   async function analyse() {
     if (cv.trim().length < 80) {
-      toast.error("Paste a bit more of your CV first");
+      toast.error("Upload a CV or paste a bit more text first");
+      return;
+    }
+    if (cv.length > 12_000) {
+      toast.error("Shorten the CV text to 12,000 characters before analysing.");
       return;
     }
     setBusy(true);
+    setResult(null);
+    setMatch(null);
     try {
       const [scoreResult, matchResult] = await Promise.all([
         runAnalyse({ data: { cv, targetJob: targetJob || undefined } }),
@@ -76,32 +107,81 @@ function AtsChecker() {
       <div className="mx-auto max-w-6xl px-4 py-12">
         <h1 className="text-3xl font-bold sm:text-4xl">ATS CV Checker</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Paste your CV below to get an ATS score out of 100, the keywords recruiters look for, and
+          Upload your existing CV or paste its text to get an ATS score out of 100, keyword gaps and
           clear suggestions. Add a job description to see how well you match the role.
         </p>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <div className="surface-card space-y-4 p-6">
+            <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-4">
+              <label htmlFor="cv-upload" className="text-sm font-semibold">
+                Upload your CV (PDF, DOCX or TXT)
+              </label>
+              <Input
+                id="cv-upload"
+                type="file"
+                accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                aria-describedby="cv-upload-hint"
+                onChange={importCV}
+                disabled={importing || busy}
+                className="mt-2 cursor-pointer"
+              />
+              <p id="cv-upload-hint" className="mt-2 text-xs text-muted-foreground">
+                Up to 5 MB. Text is extracted on your device; scanned images need OCR. Review and
+                edit the text below before checking it.
+              </p>
+              {importing && (
+                <p className="mt-2 text-sm" role="status">
+                  Reading your CV…
+                </p>
+              )}
+              {importedFile && !importing && (
+                <p className="mt-2 text-sm" role="status">
+                  Loaded: {importedFile}
+                </p>
+              )}
+              {importError && (
+                <p className="mt-2 text-sm text-destructive" role="alert">
+                  {importError}
+                </p>
+              )}
+            </div>
             <Input
+              aria-label="Target job title"
               placeholder="Target job title (optional)"
               value={targetJob}
               onChange={(event) => setTargetJob(event.target.value)}
             />
             <Textarea
+              aria-label="CV text"
               rows={14}
-              placeholder="Paste the full text of your CV here…"
+              placeholder="Or paste the full text of your CV here…"
               value={cv}
-              onChange={(event) => setCv(event.target.value)}
+              onChange={(event) => {
+                setCv(event.target.value);
+                setResult(null);
+                setMatch(null);
+              }}
             />
+            <p
+              className={`text-xs ${cv.length > 12_000 ? "text-destructive" : "text-muted-foreground"}`}
+            >
+              {cv.length.toLocaleString()} / 12,000 characters
+            </p>
             <Textarea
+              aria-label="Job description"
               rows={8}
               placeholder="Paste a job description (optional)"
               value={jobDescription}
               onChange={(event) => setJobDescription(event.target.value)}
             />
-            <Button onClick={analyse} disabled={busy}>
-              {busy ? "Analysing…" : "Check my CV"}
+            <Button onClick={analyse} disabled={busy || importing}>
+              {busy ? "Analysing…" : importing ? "Reading CV…" : "Check my CV"}
             </Button>
+            <p className="text-xs text-muted-foreground">
+              We do not upload the original file. The extracted text is sent to our AI provider only
+              when you select Check my CV.
+            </p>
           </div>
 
           <div className="space-y-6">

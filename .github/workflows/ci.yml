@@ -1,0 +1,28 @@
+name: NextStep checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run validate:ai
+      - run: npm run validate:exports
+      - run: npm run validate:plans
+      - run: npm run validate:stripe
+      - run: npm run validate:payments-killswitch
+      - run: npm run build

@@ -11,11 +11,20 @@ const { getBillingProduct, STRIPE_PRICE_ENV_NAMES } =
 const { getStripeMode } = await import("../src/lib/stripe.server");
 const { shouldFulfilCheckout } = await import("../src/lib/checkout-fulfilment");
 
-assert.equal(shouldFulfilCheckout({ mode: "subscription", payment_status: "unpaid" }, "pro"), false);
+assert.equal(
+  shouldFulfilCheckout({ mode: "subscription", payment_status: "unpaid" }, "pro"),
+  false,
+);
 assert.equal(shouldFulfilCheckout({ mode: "subscription", payment_status: "paid" }, "pro"), true);
-assert.equal(shouldFulfilCheckout({ mode: "payment", payment_status: "unpaid" }, "single_cv"), false);
+assert.equal(
+  shouldFulfilCheckout({ mode: "payment", payment_status: "unpaid" }, "single_cv"),
+  false,
+);
 assert.equal(shouldFulfilCheckout({ mode: "payment", payment_status: "paid" }, "single_cv"), true);
-assert.equal(shouldFulfilCheckout({ mode: "payment", payment_status: "no_payment_required" }, "lifetime"), true);
+assert.equal(
+  shouldFulfilCheckout({ mode: "payment", payment_status: "no_payment_required" }, "lifetime"),
+  true,
+);
 assert.equal(shouldFulfilCheckout({ mode: "payment" }, "lifetime"), false);
 assert.throws(() => shouldFulfilCheckout({ mode: "payment", payment_status: "paid" }, "pro"));
 
@@ -50,10 +59,7 @@ assert.match(
 assert.match(migration, /FOREIGN KEY \(resume_id, user_id\)/);
 assert.match(migration, /stripe_mode text NOT NULL CHECK \(stripe_mode IN \('test', 'live'\)\)/);
 
-const billing = await readFile(
-  new URL("../src/lib/billing.server.ts", import.meta.url),
-  "utf8",
-);
+const billing = await readFile(new URL("../src/lib/billing.server.ts", import.meta.url), "utf8");
 assert.match(billing, /shouldFulfilCheckout\(session, purchase\.product/);
 
 const webhook = await readFile(

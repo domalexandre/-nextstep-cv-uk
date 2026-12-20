@@ -15,12 +15,13 @@ export function validateCVFile(file: Pick<File, "name" | "size" | "type">): CVFi
     throw new Error("Choose a PDF, DOCX or TXT file. Older .doc files are not supported.");
 
   const allowedMimeTypes: Record<CVFileFormat, string[]> = {
-    pdf: ["application/pdf"],
+    pdf: ["application/pdf", "application/x-pdf", "application/octet-stream"],
     docx: [
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "application/zip",
+      "application/octet-stream",
     ],
-    txt: ["text/plain"],
+    txt: ["text/plain", "application/octet-stream"],
   };
   // Browsers and mobile file pickers may omit the MIME type.
   if (file.type && !allowedMimeTypes[format].includes(file.type)) {
@@ -30,10 +31,7 @@ export function validateCVFile(file: Pick<File, "name" | "size" | "type">): CVFi
 }
 
 export function normaliseCVText(text: string): string {
-  const clean = text
-    .replace(/\r\n?/g, "\n")
-    .replace(/\u0000/g, "")
-    .trim();
+  const clean = text.replace(/\r\n?/g, "\n").replaceAll("\u0000", "").trim();
   if (clean.length < 80) {
     throw new Error(
       "We could not find enough selectable text. For a scanned PDF, use OCR or paste your CV text.",

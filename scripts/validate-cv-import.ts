@@ -9,6 +9,10 @@ import {
 
 assert.equal(validateCVFile({ name: "Alex CV.PDF", size: 1024, type: "application/pdf" }), "pdf");
 assert.equal(validateCVFile({ name: "Alex CV.docx", size: 1024, type: "" }), "docx");
+assert.equal(
+  validateCVFile({ name: "Alex CV.docx", size: 1024, type: "application/octet-stream" }),
+  "docx",
+);
 assert.equal(validateCVFile({ name: "Alex CV.txt", size: 1024, type: "text/plain" }), "txt");
 assert.throws(() => validateCVFile({ name: "Alex CV.doc", size: 1024, type: "" }), /not supported/);
 assert.throws(() => validateCVFile({ name: "Alex CV.pdf", size: 0, type: "" }), /empty/);

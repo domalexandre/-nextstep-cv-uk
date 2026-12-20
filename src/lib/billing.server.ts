@@ -1,6 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { LIFETIME_INCLUDED_AI_ACTIONS, SINGLE_CV_ACCESS_DAYS } from "@/config/plans";
 import { getBillingProduct, type PaidProductId } from "@/config/stripe-prices.server";
+import { shouldFulfilCheckout } from "@/lib/checkout-fulfilment";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { HttpError } from "@/lib/request-auth.server";
 import { getStripeMode, stripeRequest } from "@/lib/stripe.server";
@@ -348,7 +349,7 @@ async function findPurchase(session: StripeCheckoutSession) {
 
 async function fulfilCheckout(session: StripeCheckoutSession) {
   const purchase = await findPurchase(session);
-  if (session.mode === "payment" && session.payment_status !== "paid") return;
+  if (!shouldFulfilCheckout(session, purchase.product as PaidProductId)) return;
 
   const paymentIntentId = stripeId(session.payment_intent) ?? null;
   const subscriptionId = stripeId(session.subscription) ?? null;

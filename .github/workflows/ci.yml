@@ -21,6 +21,7 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run validate:ai
+      - run: npm run validate:cv-import
       - run: npm run validate:exports
       - run: npm run validate:plans
       - run: npm run validate:stripe

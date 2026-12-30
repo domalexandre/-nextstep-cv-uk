@@ -1,12 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ChangeEvent } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { createClientOnlyFn, useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { analyseCV, analyseJobMatch } from "@/lib/ai.functions";
+
+const readCVFile = createClientOnlyFn(async (file: File) => {
+  const { extractCVText } = await import("@/lib/cv-import.client");
+  return extractCVText(file);
+});
 
 export const Route = createFileRoute("/ats-checker")({
   head: () => ({
@@ -60,8 +65,7 @@ function AtsChecker() {
     setImporting(true);
     setImportError("");
     try {
-      const { extractCVText } = await import("@/lib/cv-import.client");
-      const text = await extractCVText(file);
+      const text = await readCVFile(file);
       setCv(text);
       setImportedFile(file.name);
       setResult(null);
